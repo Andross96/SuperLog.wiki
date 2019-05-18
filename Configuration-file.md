@@ -3,7 +3,7 @@ Config.yml:
 ##########################################################
 # +————————————————————————————————————————————————————+ #
 # |——————————     SUPERLOG CONFIGURATION     ——————————| #
-# |——————————————————      v1        ——————————————————| #
+# |——————————————————     v1         ——————————————————| #
 # +————————————————————————————————————————————————————+ #
 # |         For any bug/questions/suggestions:         | #
 # |               visit the main thread.               | #
@@ -14,17 +14,14 @@ Config.yml:
 #  - superlog.getlogs : get logs messages in game
 #  - superlog.commands.*: access to all commands
 #     - superlog.commands.access: access to /log command
-#     - superlog.commands.live: access to /log live command
 #     - superlog.commands.reload: access to /log reload command
 #     - superlog.commands.save: access to /log save command
+#     - superlog.commands.toggle: access to /log toggle command
 
 # +————————————————————————————————————+ #
 # |————        Configuration       ————| #
 # +————————————————————————————————————+ #
 version: 1
-
-# Language file (without .yml extension)
-language: lang-en
 
 # Setting the delay between saving logs in files (in seconds). 
 # 0 to instant save logs (use a bit more ressources). Default: 300 (=5min)
@@ -36,108 +33,41 @@ save-delay: 300
 date-format: dd/MM/yy HH:mm:ss
 
 # Direct path format where logs will be saved
-# '{TYPE}' will be replaced by 'playerEvent', 'blockEvent' or 'server'
+# '{TYPE}' will be replaced by 'player', 'block' or 'server'
 # '{DAY}' will be replaced with day, '{MONTH}' with month and '{YEAR}' with year
-# Default example: 'player_10-03-19.log'
-# //// OPTIONS: \\\\
-#  -> You can log everything in the same file, by setting the format only with the type: '{TYPE}.log'
-#  -> By adding {EVENT} in the format, it will save every events in differents files
+# Default example: player_10-03-19.log
 logsSavingFilesFormat: '{TYPE}_{DAY}-{MONTH}-{YEAR}.log'
 
 # Send message in console and/or to players when logs are written in files
 # False the last option to disable the message if there is no updates
-logsMessageSendToConsole: true
-logsMessageSendInGame: false
-logsMessageSendIfNoUpdate: false
+logsSendToConsole: true
+logsSendInGame: false
+logsSendIfNoUpdate: false
 
 # Send message ingame (to players which have the permission superlog.getlogs) 
 # when a player used one of those commands (starts with backslash '/')
 # To deactivate this option, leave this option blank
-# To log all commands, set '*'
-logsCommands: 
+loggedCommands: 
   - /teleport
   - /gamemode
   - /god
 
 
-# +————————————————————————————————————+ #
-# |————         PlayerEvent        ————| #
-# +————————————————————————————————————+ #
 # When a player join the server
-PlayerJoinEvent: false
+PlayerJoinEvent: true
 
 # When a player quit the server
-PlayerQuitEvent: false
+PlayerQuitEvent: true
 
 # When a player is sending a message in chat (not a command)
-AsyncPlayerChatEvent: false
+AsyncPlayerChatEvent: true
 
-# When a player enter a command in chat
-# ignore-command-list contains list of command (with backslash '/') which will not be logged
-PlayerCommandPreprocessEvent:
-  enabled: false
-  ignored-commands: 
-    - /login
-    
-# When a player died
-EntityDeathEvent: false
-  
-# When a player is kicked
-PlayerKickEvent: false
+# When a player breaks a block
+BlockBreakEvent: false
 
-# When a player is teleported
-PlayerTeleportEvent: false
+# When a player place a block
+BlockPlaceEvent: false
 
-# When a player left or right click on a block
-# Interactions list contains Material (blocks) name, case sensitive, from:
-# https://hub.spigotmc.org/javadocs/spigot/org/bukkit/Material.html
-PlayerInteractEvent:
-  enabled: false
-  rightClickInteractions: 
-    - CHEST
-    - ENCHANTMENT_TABLE
-  leftClickInteractions:
-    - WALL_SIGN
-    - SPAWNER
-
-# When a player right click on an entity
-# Interactions list contains EntityType (entities) name, case sensitive, from:
-# https://hub.spigotmc.org/javadocs/spigot/org/bukkit/entity/EntityType.html
-# Don't forget that PlayerInteractEntityEvent is only a right click event
-PlayerInteractEntityEvent:
-  enabled: false
-  interactions: 
-    - VILLAGER
-
-
-# +————————————————————————————————————+ #
-# |————          BlocEvent         ————| #
-# +————————————————————————————————————+ #
-# Set '*' to include all blocks
-# List of blocks: https://hub.spigotmc.org/javadocs/bukkit/org/bukkit/Material.html
-BlockBreakEvent: 
-  enabled: false
-  logged-blocks:
-    - '*'
-  ignored-blocks: 
-    - STONE
-    - DIRT
-    - GRASS
-
-BlockPlaceEvent: 
-  enabled: false
-  logged-blocks:
-    - '*'
-  ignored-blocks: 
-    - STONE
-    - DIRT
-
-
-# +————————————————————————————————————+ #
-# |————         ServerEvent        ————| #
-# +————————————————————————————————————+ #
-ServerStart: false
-ServerStop: false
 
 ```
 
@@ -178,7 +108,7 @@ _The file name format._
 ***
 **logsSendIfNoUpdate** _(Boolean)_: if true, messages will be send even if there is no new logs. _Default: ```false```_
 ***
-## logsCommands _(List)_
+## loggedCommands _(List)_
 _List of commands, with backslash at the begin for each commands. When a player in game enter one of those command, players with permission ```superlog.getlogs``` will be alerted. Leave it blank to deactivate this option._
 * **Examples**: 
 ```
@@ -220,43 +150,6 @@ _Default value for all: true_
   * *  Syntax: same as "logsCommands" option, described upper.
   * *  Default: ```- /login```
 
-**EntityDeathEvent**: _when a player died_
-  * **Values saved:** player name, location
-  * **Example log:** ```Player _Andross died: world; x: 150; y: 80; z: 150```
-
-**PlayerKickEvent**: _when a player is kicked_
-  * **Values saved:** player name, kick message
-  * **Example log:** ```Player _Andross kicked for Hello World!```
-
-**PlayerTeleportEvent**: _when a player is teleported_
-  * **Values saved:** player name, location from, location to
-  * **Example log:** ```Player _Andross teleported from: world; x: 150; y: 80; z: 150; to: world; x: 300; y: 80; z: 300```
-
-**PlayerInteractEvent**: _when a player use left or right click on block_
-  * **Values saved:** player name, block name, location
-  * **Example log:** ```Player _Andross interacted with a block SIGN on: world; x: 150; y: 80; z: 150```
-  * **enabled** _(Boolean)_: if event logging is enabled
-  * **rightClickInteractions** _(List)_: list of logged blocks when player use a right click on it, case sensitive.
- 
- * * !! It use Material names from Spigot, not Minecraft !! => List of possible blocks: https://hub.spigotmc.org/javadocs/spigot/org/bukkit/Material.html
-  * * Default: ```- CHEST```
-  * **leftClickInteractions** _(List)_: list of logged blocks when player use a left click on it, case sensitive.
-  * * Default: 
-```
-- ITEM_FRAME
-- SIGN
-- WALL_SIGN
-- SPAWNER
-```
-
-**PlayerInteractEntityEvent**: _when a player use right click on an entity_
-  * **Values saved:** player name, entity name, location
-  * **Example log:** ```Player _Andross interacted with an entity VILLAGER on: world; x: 150; y: 80; z: 150```
-  * **enabled** _(Boolean)_: if event logging is enabled
-  * **interactions** _(List)_: list of logged entities when player use a right click on it, case sensitive.
- 
-  * * !! It use EntityType names from Spigot, not Minecraft !! => List of possible entities: https://hub.spigotmc.org/javadocs/spigot/org/bukkit/entity/EntityType.html
-  * * Default: ```- VILLAGER```
 ***
 ## BlockEvents _(Boolean)_
 For both events: !! It use Material names from Spigot, not Minecraft !! => List of possible blocks: https://hub.spigotmc.org/javadocs/spigot/org/bukkit/Material.html
@@ -275,9 +168,3 @@ For both events: !! It use Material names from Spigot, not Minecraft !! => List 
   * **logged-blocks** _(List)_: list of logged blocks, case sensitive. String ```LogAllBlocks``` add all blocks.
   * **ignored-blocks** _(List)_: list of ignored blocks, case sensitive. String ```LogAllBlocks``` add all blocks.
 ***
-## ServerEvents _(Boolean)_
-**ServerStart**: _when the server started (after 'DONE!' message)_
-  * **Example log:** ```Server started```
-
-**ServerStop**: _when the server stop_
-  * **Example log:** ```Server stopped```
